@@ -1,0 +1,66 @@
+// Prisma schema for TaskFlow.
+// Prisma models use camelCase in code; @map() keeps real PostgreSQL columns in snake_case.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  fullName     String   @map("full_name") @db.VarChar(100)
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash")
+  role         Role     @default(MEMBER)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  assignedTasks Task[] @relation("AssignedTasks")
+  createdTasks  Task[] @relation("CreatedTasks")
+
+  @@map("users")
+}
+
+model Task {
+  id          Int        @id @default(autoincrement())
+  title       String     @db.VarChar(150)
+  description String     @default("")
+  assignedTo  Int?       @map("assigned_to")
+  createdBy   Int        @map("created_by")
+  dueDate     DateTime   @map("due_date") @db.Timestamptz(3)
+  priority    Priority   @default(MEDIUM)
+  status      TaskStatus @default(PENDING)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // If an assignee is ever removed, the task stays and becomes unassigned.
+  assignee User? @relation("AssignedTasks", fields: [assignedTo], references: [id], onDelete: SetNull)
+  // A user who created tasks cannot be deleted until those tasks are handled.
+  creator  User  @relation("CreatedTasks", fields: [createdBy], references: [id], onDelete: Restrict)
+
+  @@index([assignedTo])
+  @@index([status])
+  @@index([dueDate])
+  @@map("tasks")
+}
