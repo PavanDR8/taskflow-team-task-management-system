@@ -67,4 +67,33 @@ taskflow-team-task-management-system/
 | 3 | 22 Dec | Task CRUD, assignment, dashboard, Kanban, overdue indicators |
 | 4 | 23 Dec | Testing, bug fixes, documentation, deployment |
 
-Setup instructions, API documentation and the live demo link will be added as each part is completed.
+**Status:** Day 2 – Backend, PostgreSQL connection, registration and login completed. Task management is next.
+## Local Setup
+
+**Requirements:** Node.js 18+, PostgreSQL, Git.
+
+1. Create a PostgreSQL database named `taskflow`.
+2. Backend:
+   ```bash
+   cd server
+   copy .env.example .env      # then fill DATABASE_URL, JWT_SECRET, ADMIN_REGISTRATION_CODE
+   npm install
+   npx prisma migrate deploy
+   npm run dev                 # http://localhost:5000/api/health
+   ```
+3. Frontend:
+   ```bash
+   cd client
+   copy .env.example .env
+   npm install
+   npm run dev                 # http://localhost:5173
+   ```
+
+## Implemented So Far
+
+- User registration and login (bcrypt password hashing, JWT)
+- Protected frontend routes and a protected API route (`/api/auth/me`)
+- PostgreSQL connection through Prisma, with a migration for the `users` and `tasks` tables
+- Admin sign-up protected by a manager registration code
+
+API documentation and the live demo link will be added as the project progresses.
