@@ -14,5 +14,7 @@ router.get('/health', async (req, res) => {
 
 // Day 2: authentication routes only. Task, user and dashboard routes come on Day 3.
 router.use('/auth', require('./auth.routes'));
+router.use('/users', require('./user.routes'));
+router.use('/tasks', require('./task.routes'));
 
 module.exports = router;
