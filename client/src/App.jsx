@@ -1,9 +1,8 @@
 /**
  * App.jsx - route table.
- *   Any logged in:  /dashboard, /profile
+ *   Any logged in:  /dashboard, /kanban, /profile
  *   Admin only:     /tasks, /team
  *   Member only:    /my-tasks
- * The Kanban board is added in the next stage.
  */
 import { Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
@@ -13,6 +12,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import AllTasks from './pages/AllTasks';
 import MyTasks from './pages/MyTasks';
+import KanbanBoard from './pages/KanbanBoard';
 import TeamMembers from './pages/TeamMembers';
 import Profile from './pages/Profile';
 import NotFound from './pages/NotFound';
@@ -25,10 +25,11 @@ export default function App() {
         <Route path="/register" element={<Register />} />
 
         {/* Everything inside here needs a logged-in user */}
-            <Route element={<ProtectedRoute />}>
+        <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/kanban" element={<KanbanBoard />} />
             <Route path="/profile" element={<Profile />} />
 
             {/* Admin only */}
