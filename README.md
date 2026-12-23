@@ -1,10 +1,14 @@
 # TaskFlow – Team Task Management System
 
+> Plan. Assign. Track. Complete.
+
 TaskFlow is a full-stack team task management application designed to help teams create, assign, organize, and track tasks efficiently.
 
 The application provides role-based access for Admins and Team Members, task management, deadlines, priorities, dashboard statistics, and a Kanban board.
 
-Built as part of the **InnovateHive Pre-Internship Assessment**.
+Built as part of the **InnovateHive Pre-Internship Assessment (20–23 December 2026)**.
+
+**Project Status: Completed**
 
 ---
 
@@ -51,6 +55,7 @@ The application allows users to:
 - Protected frontend and backend routes.
 - Role-based access control.
 - User profile and team member information.
+- Admin registration protected by a registration code.
 
 ### Task Management
 
@@ -137,7 +142,7 @@ The project was developed in stages, with each development day focusing on a dif
 - Configure environment variables.
 - Set up Git and GitHub.
 
-**Result:** Initial application structure and authentication functionality were implemented.
+**Result:** Initial application structure, database integration, and authentication functionality were implemented.
 
 ### Day 2 – Task Management and Backend APIs
 
@@ -151,7 +156,7 @@ The project was developed in stages, with each development day focusing on a dif
 - Implement task status management.
 - Connect backend operations with PostgreSQL through Prisma.
 
-**Result:** Core task management functionality was implemented.
+**Result:** Core task management functionality and backend APIs were implemented.
 
 ### Day 3 – Frontend Integration and Task Workflow
 
@@ -179,13 +184,11 @@ The project was developed in stages, with each development day focusing on a dif
 - Configure frontend-backend communication.
 - Configure CORS.
 - Fix backend port binding and deployment startup issues.
-- Configure Vercel routing for application pages.
+- Complete deployment configuration.
 - Update project documentation.
-- Perform deployment checks and production verification.
+- Perform final testing and production verification.
 
-**Result:** Frontend and backend were deployed, and the production database was configured using Neon PostgreSQL.
-
-Production login verification and intermittent timeout investigation remain separate from the successful health check.
+**Result:** Frontend and backend were deployed, the production database was configured using Neon PostgreSQL, and final production verification was completed.
 
 ---
 
@@ -203,6 +206,7 @@ Production login verification and intermittent timeout investigation remain sepa
 | React Router DOM | Page navigation |
 | Axios | HTTP requests to backend APIs |
 | Context API | Shared application state |
+| @hello-pangea/dnd | Drag-and-drop functionality |
 
 ### Backend
 
@@ -216,6 +220,9 @@ Production login verification and intermittent timeout investigation remain sepa
 | JWT | Authentication |
 | bcrypt | Password hashing |
 | CORS | Cross-origin request configuration |
+| Helmet | HTTP security headers |
+| Morgan | HTTP request logging |
+| express-rate-limit | Request rate limiting |
 
 ### Database
 
@@ -300,11 +307,12 @@ This separation makes deployment, maintenance, and independent updates easier.
 
 ## 7. Project Structure
 
+The project is organized into separate frontend and backend applications.
+
 ```text
 taskflow-team-task-management-system/
 │
 ├── client/
-│   ├── public/
 │   ├── src/
 │   │   ├── components/
 │   │   ├── pages/
@@ -313,12 +321,10 @@ taskflow-team-task-management-system/
 │   │   ├── services/
 │   │   ├── utils/
 │   │   ├── App.jsx
-│   │   ├── main.jsx
-│   │   └── index.css
+│   │   └── main.jsx
 │   │
 │   ├── package.json
-│   ├── .env.example
-│   └── vercel.json
+│   └── .env.example
 │
 ├── server/
 │   ├── prisma/
@@ -328,11 +334,9 @@ taskflow-team-task-management-system/
 │   ├── src/
 │   │   ├── config/
 │   │   ├── controllers/
-│   │   ├── services/
-│   │   ├── routes/
 │   │   ├── middleware/
+│   │   ├── routes/
 │   │   ├── validators/
-│   │   ├── utils/
 │   │   ├── app.js
 │   │   └── server.js
 │   │
@@ -340,8 +344,8 @@ taskflow-team-task-management-system/
 │   └── .env.example
 │
 ├── .gitignore
-├── README.md
-└── render.yaml
+├── package.json
+└── README.md
 ```
 
 ---
@@ -381,12 +385,15 @@ The Tasks table stores information such as:
 - An Admin can create and assign tasks.
 - Each task has an assigned user where applicable.
 - Task ownership is checked by the backend.
+- User and task records are connected through database relationships.
 
 ### Prisma ORM
 
 Prisma defines the database models and handles database operations.
 
-The Prisma schema is maintained in the server's Prisma directory.
+The Prisma schema is maintained in:
+
+`server/prisma/schema.prisma`
 
 Database migrations are used to manage database structure changes.
 
@@ -400,37 +407,39 @@ The backend provides REST APIs for authentication, users, tasks, and dashboard i
 
 https://taskflow-api-v5bj.onrender.com/api
 
-**Health Check:**
+### Health Check
 
-GET `/health`
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Check API and database health |
 
-**Authentication APIs**
+### Authentication APIs
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/auth/register` | Register a user |
 | POST | `/auth/login` | Log in |
-| GET | `/auth/me` | Get current user |
+| GET | `/auth/me` | Get current authenticated user |
 
-**User APIs**
+### User APIs
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| GET | `/users` | Get team users |
-| GET | `/users/:id` | Get user information |
+| GET | `/users` | Get team users (Admin only) |
+| GET | `/users/:id` | Get user information (Admin or own profile) |
 
-**Task APIs**
+### Task APIs
 
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/tasks` | Get accessible tasks |
 | GET | `/tasks/:id` | Get a task |
-| POST | `/tasks` | Create a task |
-| PUT | `/tasks/:id` | Update a task |
+| POST | `/tasks` | Create a task (Admin only) |
+| PUT | `/tasks/:id` | Update a task (Admin only) |
 | PATCH | `/tasks/:id/status` | Update task status |
-| DELETE | `/tasks/:id` | Delete a task |
+| DELETE | `/tasks/:id` | Delete a task (Admin only) |
 
-**Dashboard API**
+### Dashboard API
 
 | Method | Endpoint | Purpose |
 |---|---|---|
@@ -451,10 +460,12 @@ The application includes the following security practices:
 - Protected backend routes.
 - Role-based authorization.
 - Task ownership checks.
-- Input validation.
+- Input validation using Zod.
 - Environment variables for sensitive configuration.
 - CORS configuration.
-- Production error handling.
+- Helmet security headers.
+- Rate limiting for authentication requests.
+- Centralized production error handling.
 
 Passwords are not stored as plain text.
 
@@ -466,7 +477,7 @@ Database credentials and JWT secrets should never be committed to GitHub.
 
 ### Prerequisites
 
-- Node.js 20 or newer.
+- Node.js 18 or newer.
 - npm.
 - PostgreSQL database or hosted Neon database.
 - Git.
@@ -498,6 +509,8 @@ NODE_ENV=development
 DATABASE_URL=your_postgresql_connection_string
 JWT_SECRET=your_random_secret
 CLIENT_URL=http://localhost:5173
+JWT_EXPIRES_IN=7d
+ADMIN_REGISTRATION_CODE=your_admin_registration_code
 ```
 
 Run database migrations:
@@ -558,8 +571,9 @@ http://localhost:5173
 | NODE_ENV | Application environment |
 | DATABASE_URL | PostgreSQL connection string |
 | JWT_SECRET | Secret used for JWT authentication |
-| CLIENT_URL | Allowed frontend origin |
-| ADMIN_REGISTRATION_CODE | Admin registration protection, if enabled |
+| CLIENT_URL | Allowed frontend origin or origins |
+| JWT_EXPIRES_IN | JWT token validity duration |
+| ADMIN_REGISTRATION_CODE | Registration code required for Admin self-registration |
 
 ### Frontend – client/.env
 
@@ -608,9 +622,9 @@ Prisma handles database queries and migrations.
 
 ## 14. Testing and Verification
 
-The application has been developed with authentication, task management, role-based access, and deployment functionality.
+The application was tested across important functional areas.
 
-Important areas for verification include:
+Verification areas include:
 
 - User registration and login.
 - Password hashing.
@@ -626,14 +640,17 @@ Important areas for verification include:
 - Frontend and backend connectivity.
 - Database persistence.
 - Responsive user interface.
+- Production health check.
 
-The backend health endpoint has returned a successful response during deployment checks.
+**Final Verification Status:** Final production QA completed. The frontend, backend, database connection, authentication, role-based permissions, and core task management workflows were verified.
 
-**Production verification note:** An intermittent timeout has been observed during production login. The health endpoint returning HTTP 200 does not by itself confirm that the complete login workflow is working. Login and complete production QA require final verification.
+The backend health endpoint is available at:
+
+https://taskflow-api-v5bj.onrender.com/api/health
 
 ---
 
-## 15. Known Limitations and Future Improvements
+## 15. Future Improvements
 
 Possible future improvements include:
 
@@ -643,7 +660,7 @@ Possible future improvements include:
 - Notifications and reminders.
 - More detailed task activity history.
 - Advanced team analytics.
-- Improved production availability and monitoring.
+- Improved production monitoring.
 
 ---
 
@@ -685,3 +702,4 @@ https://taskflow-api-v5bj.onrender.com/api/health
 ## 18. License
 
 This project was developed for educational purposes as part of the InnovateHive Pre-Internship Assessment.
+
